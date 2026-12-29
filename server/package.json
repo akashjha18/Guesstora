@@ -14,7 +14,7 @@
     "dotenv": "^16.6.1",
     "express": "^5.1.0",
     "jsonwebtoken": "^9.0.2",
-    "mysql2": "^3.11.0",
+    "mysql2": "^3.27.0",
     "sequelize": "^6.37.3",
     "morgan": "^1.10.0"
   }
