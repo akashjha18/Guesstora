@@ -35,7 +35,11 @@ export function validatePublicOrderPayload(payload) {
     throw new Error('Name, valid mobile and items are required.');
   }
 
-  const validItems = items.filter(item => item && Number(item.quantity) > 0 && item.menuItemId);
+  const validItems = items.filter(item => {
+    if (!item || typeof item.menuItemId !== 'string' || !item.menuItemId.trim()) return false;
+    const qty = Number(item.quantity);
+    return Number.isInteger(qty) && qty > 0;
+  });
   if (!validItems.length) {
     throw new Error('At least one valid item is required.');
   }
