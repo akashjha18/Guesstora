@@ -1,3 +1,13 @@
+function safeJsonParse(value, fallback) {
+  if (value === null || value === undefined || value === '') return fallback;
+  if (typeof value !== 'string') return value;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return fallback;
+  }
+}
+
 export const serializeOrder = o => ({
   _id: o.id,
   id: o.id,
@@ -14,7 +24,7 @@ export const serializeOrder = o => ({
   discountValue: Number(o.discountValue) || 0,
   discountReason: o.discountReason || null,
   discountAuthorizedBy: o.discountAuthorizedBy || null,
-  splitBills: o.splitBills ? (typeof o.splitBills === 'string' ? JSON.parse(o.splitBills) : o.splitBills) : [],
+  splitBills: safeJsonParse(o.splitBills, []),
   total: o.total,
   totalAmount: o.total,
   paymentMethod: o.paymentMethod,
@@ -30,7 +40,7 @@ export const serializeOrder = o => ({
   brandId: o.brandId || null,
   captainId: o.captainId || null,
   captainName: o.captainName || null,
-  courseStatus: o.courseStatus ? (typeof o.courseStatus === 'string' ? JSON.parse(o.courseStatus) : o.courseStatus) : null,
+  courseStatus: safeJsonParse(o.courseStatus, null),
   tableMergedWith: o.tableMergedWith || null,
   // Phase 9: Indian GST & Invoicing
   invoiceNumber: o.invoiceNumber || null,
@@ -45,7 +55,7 @@ export const serializeOrder = o => ({
   sgstAmount: Number(o.sgstAmount) || 0,
   igstAmount: Number(o.igstAmount) || 0,
   totalTax: Number(o.totalTax) || 0,
-  hsnSummary: o.hsnSummary ? (typeof o.hsnSummary === 'string' ? JSON.parse(o.hsnSummary) : o.hsnSummary) : [],
+  hsnSummary: safeJsonParse(o.hsnSummary, []),
   eInvoiceIrn: o.eInvoiceIrn || null,
   createdAt: o.createdAt,
   updatedAt: o.updatedAt,
@@ -57,8 +67,8 @@ export const serializeOrder = o => ({
     price: Number(li.price) || 0,
     quantity: li.quantity,
     isCompleted: Boolean(li.isCompleted),
-    selectedVariant: li.selectedVariant ? (typeof li.selectedVariant === 'string' ? JSON.parse(li.selectedVariant) : li.selectedVariant) : null,
-    selectedModifiers: Array.isArray(li.selectedModifiers) ? li.selectedModifiers : (typeof li.selectedModifiers === 'string' ? JSON.parse(li.selectedModifiers || '[]') : []),
+    selectedVariant: safeJsonParse(li.selectedVariant, null),
+    selectedModifiers: Array.isArray(li.selectedModifiers) ? li.selectedModifiers : safeJsonParse(li.selectedModifiers, []),
     notes: li.notes || '',
     course: li.course || 'mains',
     itemStatus: li.itemStatus || 'fired',
@@ -88,9 +98,9 @@ export const serializeShift = s => ({
   closingFloatCounted: s.closingFloatCounted !== null ? Number(s.closingFloatCounted) : null,
   cashVariance: s.cashVariance !== null ? Number(s.cashVariance) : null,
   totalSales: s.totalSales !== null ? Number(s.totalSales) : null,
-  paymentBreakdown: s.paymentBreakdown ? (typeof s.paymentBreakdown === 'string' ? JSON.parse(s.paymentBreakdown) : s.paymentBreakdown) : {},
-  categoryBreakdown: s.categoryBreakdown ? (typeof s.categoryBreakdown === 'string' ? JSON.parse(s.categoryBreakdown) : s.categoryBreakdown) : {},
-  taxSummary: s.taxSummary ? (typeof s.taxSummary === 'string' ? JSON.parse(s.taxSummary) : s.taxSummary) : {},
+  paymentBreakdown: safeJsonParse(s.paymentBreakdown, {}),
+  categoryBreakdown: safeJsonParse(s.categoryBreakdown, {}),
+  taxSummary: safeJsonParse(s.taxSummary, {}),
   status: s.status,
   notes: s.notes || '',
   createdAt: s.createdAt,
