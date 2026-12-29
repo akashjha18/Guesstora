@@ -148,3 +148,17 @@ test('validateModifierConstraints enforces required and maxSelect rules', () => 
   ], modifierGroups);
   assert.equal(checkExcess.valid, false);
 });
+
+test('malformed variants or modifierGroups JSON does not crash order normalization', () => {
+  const menu = [{
+    id: 'espresso-1',
+    name: 'Espresso',
+    price: 180,
+    available: true,
+    variants: '{not valid json',
+    modifierGroups: 'corrupt',
+  }];
+  const result = normalizeOrderLineItems([{ menuItemId: 'espresso-1', quantity: 2 }], menu);
+  assert.equal(result.length, 1);
+  assert.equal(result[0].price, 180);
+});

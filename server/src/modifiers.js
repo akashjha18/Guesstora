@@ -10,6 +10,17 @@
  * @param {number} maxQtyPerLine - upper limit per line (default: 20)
  * @returns {Array} normalized items with computed prices
  */
+function parseJsonArray(value) {
+  if (Array.isArray(value)) return value;
+  if (typeof value !== 'string') return [];
+  try {
+    const parsed = JSON.parse(value || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 export function normalizeOrderLineItems(items = [], menu = [], maxQtyPerLine = 20) {
   const menuMap = menu instanceof Map ? menu : new Map(menu.map(i => [String(i.id), i]));
 
@@ -20,9 +31,7 @@ export function normalizeOrderLineItems(items = [], menu = [], maxQtyPerLine = 2
     if (item.available === false) return null;
 
     const qty = Math.max(1, Math.min(maxQtyPerLine, Number(line.quantity || line.qty) || 1));
-    const variants = Array.isArray(item.variants)
-      ? item.variants
-      : (typeof item.variants === 'string' ? JSON.parse(item.variants || '[]') : []);
+    const variants = parseJsonArray(item.variants);
 
     let basePrice = Number(item.price) || 0;
     let selectedVariant = null;
@@ -44,9 +53,7 @@ export function normalizeOrderLineItems(items = [], menu = [], maxQtyPerLine = 2
       }
     }
 
-    const modifierGroups = Array.isArray(item.modifierGroups)
-      ? item.modifierGroups
-      : (typeof item.modifierGroups === 'string' ? JSON.parse(item.modifierGroups || '[]') : []);
+    const modifierGroups = parseJsonArray(item.modifierGroups);
 
     const selectedModifiers = [];
     let modifiersSum = 0;
