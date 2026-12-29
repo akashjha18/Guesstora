@@ -46,6 +46,9 @@ export function buildCreateDatabaseSql(databaseName) {
   if (!safeDb) {
     throw new Error('Database name is required.');
   }
+  if (!/^[A-Za-z0-9_ -]+$/.test(safeDb)) {
+    throw new Error('Database name contains unsupported characters.');
+  }
 
   return `CREATE DATABASE IF NOT EXISTS \`${safeDb}\`;`;
 }
