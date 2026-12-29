@@ -38,3 +38,8 @@ test('MYSQL_URL must be a MySQL URL with a database name', () => {
   assert.throws(() => parseMysqlUrl('postgres://localhost/cafe_loyalty'), /must use the mysql:\/\/ protocol/);
   assert.throws(() => parseMysqlUrl('mysql://localhost'), /must include a database name/);
 });
+
+test('create database SQL rejects unsafe identifier characters', () => {
+  assert.throws(() => buildCreateDatabaseSql('cafe`; DROP TABLE users; --'), /unsupported characters/);
+  assert.throws(() => buildCreateDatabaseSql(''), /Database name is required/);
+});
