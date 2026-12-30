@@ -8,7 +8,9 @@ const STORAGE_KEY = 'perkbyte_offline_pos_queue';
 export function getOfflineQueue() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
   } catch (err) {
     console.error('Failed to parse offline queue:', err);
     return [];
@@ -24,10 +26,17 @@ export function saveOfflineQueue(queue) {
   }
 }
 
+function generateQueueId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `off_${crypto.randomUUID()}`;
+  }
+  return `off_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+}
+
 export function enqueueOfflineOperation({ type, endpoint, method = 'POST', body, optimisticOrder }) {
   const queue = getOfflineQueue();
   const queueItem = {
-    id: `off_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+    id: generateQueueId(),
     type,
     endpoint,
     method,
