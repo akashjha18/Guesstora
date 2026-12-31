@@ -26,6 +26,17 @@ export function createRateLimiter({ maxRequests = 20, windowMs = 60000 } = {}) {
   };
 }
 
+function normalizeMenuItemId(value) {
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return trimmed || null;
+  }
+  if (typeof value === 'number' && Number.isInteger(value) && value > 0) {
+    return String(value);
+  }
+  return null;
+}
+
 export function validatePublicOrderPayload(payload) {
   const name = String(payload?.name || '').trim();
   const phone = String(payload?.phone || '').replace(/\D/g, '').slice(-10);
@@ -35,11 +46,14 @@ export function validatePublicOrderPayload(payload) {
     throw new Error('Name, valid mobile and items are required.');
   }
 
-  const validItems = items.filter(item => {
-    if (!item || typeof item.menuItemId !== 'string' || !item.menuItemId.trim()) return false;
+  const validItems = [];
+  for (const item of items) {
+    if (!item || typeof item !== 'object') continue;
+    const menuItemId = normalizeMenuItemId(item.menuItemId);
     const qty = Number(item.quantity);
-    return Number.isInteger(qty) && qty > 0;
-  });
+    if (!menuItemId || !Number.isInteger(qty) || qty <= 0) continue;
+    validItems.push({ ...item, menuItemId, quantity: qty });
+  }
   if (!validItems.length) {
     throw new Error('At least one valid item is required.');
   }

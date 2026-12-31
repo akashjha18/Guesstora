@@ -814,7 +814,7 @@ export default function OwnerApp() {
         await load();
       }
       // Also flush legacy queue if any
-      await flushOfflineQueue();
+      await flushOfflineQueue(api);
     } catch (err) {
       console.warn('Offline flush error:', err);
     } finally {
@@ -2323,7 +2323,7 @@ export default function OwnerApp() {
       } catch (qErr) {
         const legacy = enqueueOfflineOperation({
           type: 'CREATE_ORDER',
-          url: '/owner/orders',
+          endpoint: '/owner/orders',
           method: 'POST',
           body: payload
         });
@@ -2392,7 +2392,7 @@ export default function OwnerApp() {
         } catch (qErr) {
           const legacy = enqueueOfflineOperation({
             type: 'CREATE_ORDER',
-            url: '/owner/orders',
+            endpoint: '/owner/orders',
             method: 'POST',
             body: payload
           });
