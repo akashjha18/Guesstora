@@ -26,6 +26,7 @@ jobs:
           cache: npm
           cache-dependency-path: client/package-lock.json
       - run: npm ci
+      - run: node --test src/utils/offlineQueue.test.js
       - run: npm run build
 
   server:
